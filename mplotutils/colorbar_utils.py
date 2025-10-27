@@ -202,14 +202,11 @@ def colorbar(
 
 
 def _get_cbax(f):
-
-    # when using f.add_axes(rect) with the same rect twice
-    # it is the same axes, so we have to change rect
-    # slightly each time this func is called
-
-    n_axes = len(f.get_axes())
-    pos_incr = n_axes / 10.0
-    return f.add_axes([0, 0, 0.1, 0.1 + pos_incr])
+    """TODO: Implement this function"""
+    # Create a new axes for the colorbar with initial position [left, bottom, width, height]
+    # The exact initial position doesn't matter as it will be repositioned by the resize functions
+    cbax = f.add_axes([0, 0, 0.1, 0.1])
+    return cbax
 
 
 def _resize_colorbar_vert(
