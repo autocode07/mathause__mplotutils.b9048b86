@@ -415,7 +415,7 @@ def _parse_shift_shrink(shift, shrink):
             shrink = shift
 
     assert (shift >= 0.0) & (shift <= 1.0), "'shift' must be in 0...1"
-    assert (shrink >= 0.0) & (shrink <= 1.0), "'shrink' must be in 0...1"
+    assert (shrink <= 1.0) & (shrink >= 0.0), "'shrink' must be in 0...1"
 
     if shift > shrink:
         msg = (
