@@ -373,10 +373,10 @@ def _resize_colorbar_horz(
         posn1 = ax1.get_position()
 
         if ax2 is None:
-            full_width = posn1.width
-        else:
             posn2 = ax2.get_position()
             full_width = posn2.x0 - posn1.x0 + posn2.width
+        else:
+            full_width = posn1.width
 
         pad_scaled = pad * posn1.height
         size_scaled = size * posn1.height
