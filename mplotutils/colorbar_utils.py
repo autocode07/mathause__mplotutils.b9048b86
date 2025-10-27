@@ -2,18 +2,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def colorbar(
-    mappable,
-    ax1,
-    ax2=None,
-    orientation="vertical",
-    aspect=None,
-    size=None,
-    pad=None,
-    shift="symmetric",
-    shrink=None,
-    **kwargs
-):
+def colorbar(mappable, ax1, ax2=None, orientation='vertical', aspect=None,
+    size=None, pad=None, shift='symmetric', shrink=None, **kwargs):
     """
     automatically resize colorbars on draw
 
@@ -144,57 +134,35 @@ def colorbar(
     --------
     plt.colorbar
     """
-
-    orientations = ("vertical", "horizontal")
-    if orientation not in orientations:
-        raise ValueError("orientation must be 'vertical' or 'horizontal'")
-
-    k = kwargs.keys()
-    if ("anchor" in k) or ("panchor" in k):
-        msg = "'anchor' and 'panchor' keywords not supported, use 'shrink' and 'shift'"
-        raise ValueError(msg)
-
-    # ensure 'ax' does not end up in plt.colorbar(**kwargs)
-    if "ax" in k:
-        # assume it is ax2 (it can't be ax1)
-        ax2 = kwargs.pop("ax")
-
+    # Get the figure from ax1
     f = ax1.get_figure()
-
-    if ax2 is not None:
-        f2 = ax2.get_figure()
-        assert f == f2, "'ax1' and 'ax2' must belong to the same figure"
-
+    
+    # Create a colorbar axes
     cbax = _get_cbax(f)
-
+    
+    # Create the colorbar
     cbar = plt.colorbar(mappable, orientation=orientation, cax=cbax, **kwargs)
-
-    if orientation == "vertical":
-        func = _resize_colorbar_vert(
-            cbax,
-            ax1,
-            ax2=ax2,
-            aspect=aspect,
-            size=size,
-            pad=pad,
-            shift=shift,
-            shrink=shrink,
+    
+    # Set up the resize function based on orientation
+    if orientation == 'vertical':
+        resize_func = _resize_colorbar_vert(
+            cbax, ax1, ax2=ax2, aspect=aspect, size=size, 
+            pad=pad, shift=shift, shrink=shrink
+        )
+    elif orientation == 'horizontal':
+        resize_func = _resize_colorbar_horz(
+            cbax, ax1, ax2=ax2, aspect=aspect, size=size,
+            pad=pad, shift=shift, shrink=shrink
         )
     else:
-        func = _resize_colorbar_horz(
-            cbax,
-            ax1,
-            ax2=ax2,
-            aspect=aspect,
-            size=size,
-            pad=pad,
-            shift=shift,
-            shrink=shrink,
-        )
-
-    f.canvas.mpl_connect("draw_event", func)
-    f.canvas.draw()
-
+        raise ValueError(f"Invalid orientation: {orientation}. Must be 'vertical' or 'horizontal'.")
+    
+    # Connect the resize function to the figure's draw event
+    f.canvas.mpl_connect('draw_event', resize_func)
+    
+    # Call the resize function once to set the initial position
+    resize_func()
+    
     return cbar
 
 
